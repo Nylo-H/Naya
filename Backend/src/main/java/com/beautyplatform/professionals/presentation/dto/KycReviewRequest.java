@@ -1,9 +1,9 @@
 package com.beautyplatform.professionals.presentation.dto;
 
-import com.beautyplatform.professionals.domain.KycSubmissionStatus;
+import com.beautyplatform.professionals.domain.KycDecision;
 import jakarta.validation.constraints.NotNull;
 
 public record KycReviewRequest(
-        @NotNull KycSubmissionStatus decision,
+        @NotNull KycDecision decision,
         String reviewNote
 ) {}

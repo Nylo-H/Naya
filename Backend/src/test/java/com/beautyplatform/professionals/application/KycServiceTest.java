@@ -11,6 +11,7 @@ import com.beautyplatform.professionals.domain.KycDocumentRepository;
 import com.beautyplatform.professionals.domain.KycDocumentType;
 import com.beautyplatform.professionals.domain.KycSubmission;
 import com.beautyplatform.professionals.domain.KycSubmissionRepository;
+import com.beautyplatform.professionals.domain.KycDecision;
 import com.beautyplatform.professionals.domain.KycSubmissionStatus;
 import com.beautyplatform.professionals.domain.ProfessionalProfile;
 import com.beautyplatform.professionals.domain.ProfessionalProfileRepository;
@@ -135,7 +136,7 @@ class KycServiceTest {
         when(profileRepository.save(profile)).thenReturn(profile);
         when(documentRepository.findByKycSubmissionId(1L)).thenReturn(Collections.emptyList());
 
-        KycReviewRequest request = new KycReviewRequest(KycSubmissionStatus.APPROVED, "Documents verified");
+        KycReviewRequest request = new KycReviewRequest(KycDecision.APPROVED, "Documents verified");
         kycService.review(admin, 1L, request);
 
         assertThat(submission.getStatus()).isEqualTo(KycSubmissionStatus.APPROVED);
@@ -158,7 +159,7 @@ class KycServiceTest {
         when(profileRepository.save(profile)).thenReturn(profile);
         when(documentRepository.findByKycSubmissionId(1L)).thenReturn(Collections.emptyList());
 
-        KycReviewRequest request = new KycReviewRequest(KycSubmissionStatus.REJECTED, "Documents unclear");
+        KycReviewRequest request = new KycReviewRequest(KycDecision.REJECTED, "Documents unclear");
         kycService.review(admin, 1L, request);
 
         assertThat(submission.getStatus()).isEqualTo(KycSubmissionStatus.REJECTED);
@@ -166,12 +167,6 @@ class KycServiceTest {
         assertThat(submission.getReviewNote()).isEqualTo("Documents unclear");
     }
 
-    @Test
-    void review_throwsForbidden_whenNotAdmin() {
-        User nonAdmin = createUser(1L, Role.CLIENT);
-
-        assertThatThrownBy(() -> kycService.review(nonAdmin, 1L, new KycReviewRequest(KycSubmissionStatus.APPROVED, null)))
-                .isInstanceOf(BusinessException.class)
-                .satisfies(ex -> assertThat(((BusinessException) ex).getMessageKey()).contains("error.forbidden"));
-    }
+    // Admin role check is now enforced by @PreAuthorize in KycController.
+    // Authorization is tested at the integration level in KycControllerIntegrationTest.
 }

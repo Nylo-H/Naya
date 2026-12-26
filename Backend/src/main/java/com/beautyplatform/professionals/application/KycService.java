@@ -3,6 +3,7 @@ package com.beautyplatform.professionals.application;
 import com.beautyplatform.common.exception.BusinessException;
 import com.beautyplatform.common.exception.ErrorCode;
 import com.beautyplatform.common.exception.ResourceNotFoundException;
+import com.beautyplatform.professionals.domain.KycDecision;
 import com.beautyplatform.professionals.domain.KycDocument;
 import com.beautyplatform.professionals.domain.KycDocumentRepository;
 import com.beautyplatform.professionals.domain.KycDocumentType;
@@ -16,7 +17,6 @@ import com.beautyplatform.professionals.presentation.dto.KycDocumentRequest;
 import com.beautyplatform.professionals.presentation.dto.KycReviewRequest;
 import com.beautyplatform.professionals.presentation.dto.KycSubmissionRequest;
 import com.beautyplatform.professionals.presentation.dto.KycSubmissionResponse;
-import com.beautyplatform.users.domain.Role;
 import com.beautyplatform.users.domain.User;
 import java.time.Instant;
 import java.util.EnumSet;
@@ -77,25 +77,23 @@ public class KycService {
     }
 
     public KycSubmissionResponse review(User admin, Long submissionId, KycReviewRequest request) {
-        if (admin.getRole() != Role.ADMIN && admin.getRole() != Role.SUPER_ADMIN) {
-            throw new BusinessException("error.forbidden", ErrorCode.FORBIDDEN);
-        }
-
         KycSubmission submission = submissionRepository.findById(submissionId)
                 .orElseThrow(() -> new ResourceNotFoundException("KycSubmission", "id", submissionId));
 
         ProfessionalProfile profile = profileRepository.findById(submission.getProfessionalProfileId())
                 .orElseThrow(() -> new ResourceNotFoundException("ProfessionalProfile", "id", submission.getProfessionalProfileId()));
 
-        submission.setStatus(request.decision());
+        KycSubmissionStatus status = request.decision() == KycDecision.APPROVED
+                ? KycSubmissionStatus.APPROVED : KycSubmissionStatus.REJECTED;
+        submission.setStatus(status);
         submission.setReviewNote(request.reviewNote());
         submission.setReviewedBy(admin.getId());
         submission.setReviewedAt(Instant.now());
         submissionRepository.save(submission);
 
-        if (request.decision() == KycSubmissionStatus.APPROVED) {
+        if (request.decision() == KycDecision.APPROVED) {
             profile.setVerificationStatus(VerificationStatus.VERIFIED);
-        } else if (request.decision() == KycSubmissionStatus.REJECTED) {
+        } else {
             profile.setVerificationStatus(VerificationStatus.REJECTED);
         }
         profileRepository.save(profile);
@@ -129,8 +127,13 @@ public class KycService {
                 .map(KycDocumentRequest::documentType)
                 .collect(Collectors.toSet());
 
-        if (provided.size() != required.size() || !provided.containsAll(required)) {
+        if (provided.size() < documents.size()) {
+            // Duplicate document types provided
             throw new BusinessException("kyc.duplicate_document_type", ErrorCode.BAD_REQUEST);
+        }
+        if (!provided.containsAll(required)) {
+            // Missing required document types
+            throw new BusinessException("kyc.missing_document_type", ErrorCode.BAD_REQUEST);
         }
     }
 }

@@ -182,4 +182,17 @@ class KycControllerIntegrationTest extends BaseIntegrationTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
+
+    @Test
+    void adminListKyc_returns403_whenNotAdmin() {
+        // C1 fix: list endpoint must be restricted to admins
+        String token = registerAndGetToken("alice@example.com");
+        HttpHeaders h = new HttpHeaders();
+        h.setBearerAuth(token);
+
+        ResponseEntity<Map> response = restTemplate.exchange(
+                baseUrl() + "/v1/admin/kyc", HttpMethod.GET, new HttpEntity<>(h), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
 }

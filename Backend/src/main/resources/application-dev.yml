@@ -12,6 +12,9 @@ spring:
       hibernate:
         format_sql: true
 
+app:
+  dev-mode: true
+
 springdoc:
   api-docs:
     enabled: true

@@ -17,7 +17,9 @@ import com.beautyplatform.users.domain.UserRepository;
 import com.beautyplatform.users.presentation.dto.UserResponse;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +32,9 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RefreshTokenRepository refreshTokenRepository;
+
+    @Value("${app.dev-mode:false}")
+    private boolean devMode;
 
     public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder,
                        JwtService jwtService, RefreshTokenRepository refreshTokenRepository) {
@@ -77,6 +82,8 @@ public class AuthService {
                 .orElseThrow(() -> new BusinessException("auth.token_invalid", ErrorCode.UNAUTHORIZED));
 
         if (refreshToken.isRevoked()) {
+            // Token family rotation: revoke all sessions — potential token theft
+            refreshTokenRepository.revokeAllByUserId(refreshToken.getUserId());
             throw new BusinessException("auth.token_revoked", ErrorCode.UNAUTHORIZED);
         }
 
@@ -117,7 +124,13 @@ public class AuthService {
             user.setPasswordResetTokenExpiresAt(Instant.now().plus(1, ChronoUnit.HOURS));
             userRepository.save(user);
         });
-        return Map.of("resetToken", token, "message", "If an account exists, a reset link has been sent");
+        Map<String, String> response = new java.util.HashMap<>();
+        response.put("message", "If an account exists, a reset link has been sent");
+        // Return token only in dev mode — in production, send via email
+        if (devMode) {
+            response.put("resetToken", token);
+        }
+        return response;
     }
 
     public void resetPassword(ResetPasswordRequest request) {
@@ -143,7 +156,12 @@ public class AuthService {
             user.setEmailVerificationTokenExpiresAt(Instant.now().plus(24, ChronoUnit.HOURS));
             userRepository.save(user);
         });
-        return Map.of("verificationToken", token);
+        Map<String, String> response = new java.util.HashMap<>();
+        // Return token only in dev mode — in production, send via email
+        if (devMode) {
+            response.put("verificationToken", token);
+        }
+        return response;
     }
 
     public void verifyEmail(VerifyEmailRequest request) {
