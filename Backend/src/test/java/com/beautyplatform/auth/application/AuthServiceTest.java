@@ -6,6 +6,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.beautyplatform.auth.domain.RefreshToken;
+import com.beautyplatform.auth.domain.RefreshTokenRepository;
 import com.beautyplatform.auth.presentation.dto.AuthResponse;
 import com.beautyplatform.auth.presentation.dto.LoginRequest;
 import com.beautyplatform.auth.presentation.dto.RegisterRequest;
@@ -28,12 +30,13 @@ class AuthServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private JwtService jwtService;
+    @Mock private RefreshTokenRepository refreshTokenRepository;
 
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(userRepository, passwordEncoder, jwtService);
+        authService = new AuthService(userRepository, passwordEncoder, jwtService, refreshTokenRepository);
     }
 
     @Test
@@ -50,6 +53,8 @@ class AuthServiceTest {
         when(jwtService.generateAccessToken(any(User.class))).thenReturn("access-token");
         when(jwtService.generateRefreshTokenValue()).thenReturn("refresh-token-uuid");
         when(jwtService.getAccessTokenExpiration()).thenReturn(900000L);
+        when(jwtService.getRefreshTokenExpiration()).thenReturn(604800000L);
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> inv.getArgument(0));
 
         AuthResponse response = authService.register(request);
 
@@ -96,6 +101,8 @@ class AuthServiceTest {
         when(jwtService.generateAccessToken(user)).thenReturn("access-token");
         when(jwtService.generateRefreshTokenValue()).thenReturn("refresh-uuid");
         when(jwtService.getAccessTokenExpiration()).thenReturn(900000L);
+        when(jwtService.getRefreshTokenExpiration()).thenReturn(604800000L);
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> inv.getArgument(0));
 
         AuthResponse response = authService.login(request);
 
