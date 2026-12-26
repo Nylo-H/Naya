@@ -5,10 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.beautyplatform.auth.presentation.dto.LoginRequest;
 import com.beautyplatform.auth.presentation.dto.RefreshTokenRequest;
 import com.beautyplatform.auth.presentation.dto.RegisterRequest;
-import com.beautyplatform.auth.domain.RefreshTokenRepository;
 import com.beautyplatform.integration.BaseIntegrationTest;
-import com.beautyplatform.professionals.domain.ProfessionalProfileRepository;
-import com.beautyplatform.users.domain.UserRepository;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,20 +22,9 @@ class AuthControllerIntegrationTest extends BaseIntegrationTest {
     @Autowired
     private TestRestTemplate restTemplate;
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private RefreshTokenRepository refreshTokenRepository;
-
-    @Autowired
-    private ProfessionalProfileRepository profileRepository;
-
     @BeforeEach
     void setUp() {
-        profileRepository.deleteAll();
-        refreshTokenRepository.deleteAll();
-        userRepository.deleteAll();
+        cleanDatabase();
     }
 
     private RegisterRequest validRegister() {

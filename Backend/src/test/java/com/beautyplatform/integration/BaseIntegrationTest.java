@@ -1,5 +1,11 @@
 package com.beautyplatform.integration;
 
+import com.beautyplatform.auth.domain.RefreshTokenRepository;
+import com.beautyplatform.professionals.domain.KycDocumentRepository;
+import com.beautyplatform.professionals.domain.KycSubmissionRepository;
+import com.beautyplatform.professionals.domain.ProfessionalProfileRepository;
+import com.beautyplatform.users.domain.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
@@ -12,6 +18,12 @@ public abstract class BaseIntegrationTest {
 
     @LocalServerPort
     protected int port;
+
+    @Autowired protected UserRepository userRepository;
+    @Autowired protected RefreshTokenRepository refreshTokenRepository;
+    @Autowired protected ProfessionalProfileRepository profileRepository;
+    @Autowired protected KycSubmissionRepository kycSubmissionRepository;
+    @Autowired protected KycDocumentRepository kycDocumentRepository;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -27,5 +39,13 @@ public abstract class BaseIntegrationTest {
 
     protected String baseUrl() {
         return "http://localhost:" + port + "/api";
+    }
+
+    protected void cleanDatabase() {
+        kycDocumentRepository.deleteAll();
+        kycSubmissionRepository.deleteAll();
+        profileRepository.deleteAll();
+        refreshTokenRepository.deleteAll();
+        userRepository.deleteAll();
     }
 }

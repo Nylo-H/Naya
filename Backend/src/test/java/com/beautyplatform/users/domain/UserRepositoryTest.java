@@ -2,30 +2,16 @@ package com.beautyplatform.users.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.beautyplatform.auth.domain.RefreshTokenRepository;
 import com.beautyplatform.integration.BaseIntegrationTest;
-import com.beautyplatform.professionals.domain.ProfessionalProfileRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 
 class UserRepositoryTest extends BaseIntegrationTest {
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private RefreshTokenRepository refreshTokenRepository;
-
-    @Autowired
-    private ProfessionalProfileRepository profileRepository;
-
     @BeforeEach
     void setUp() {
-        profileRepository.deleteAll();
-        refreshTokenRepository.deleteAll();
-        userRepository.deleteAll();
+        cleanDatabase();
     }
 
     @Test
