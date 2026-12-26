@@ -10,6 +10,9 @@ spring:
   messages:
     basename: messages,ValidationMessages
     fallback-to-system-locale: false
+  web:
+    resources:
+      add-mappings: false
 
 server:
   servlet:
