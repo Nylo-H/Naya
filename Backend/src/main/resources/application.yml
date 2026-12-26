@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: beauty-platform
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  messages:
+    basename: messages,ValidationMessages
+    fallback-to-system-locale: false
+
+server:
+  servlet:
+    context-path: /api
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
