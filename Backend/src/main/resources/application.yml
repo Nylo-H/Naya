@@ -15,6 +15,12 @@ server:
   servlet:
     context-path: /api
 
+app:
+  jwt:
+    secret: ${JWT_SECRET:default-dev-secret-key-min-32-chars-long-change-in-prod}
+    access-token-expiration: 900000
+    refresh-token-expiration: 604800000
+
 management:
   endpoints:
     web:
