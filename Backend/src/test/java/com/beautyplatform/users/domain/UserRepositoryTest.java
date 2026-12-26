@@ -2,6 +2,7 @@ package com.beautyplatform.users.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.beautyplatform.auth.domain.RefreshTokenRepository;
 import com.beautyplatform.integration.BaseIntegrationTest;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,8 +14,12 @@ class UserRepositoryTest extends BaseIntegrationTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
+
     @BeforeEach
     void setUp() {
+        refreshTokenRepository.deleteAll();
         userRepository.deleteAll();
     }
 

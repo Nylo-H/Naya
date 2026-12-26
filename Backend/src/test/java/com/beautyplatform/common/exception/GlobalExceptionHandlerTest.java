@@ -22,15 +22,17 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import com.beautyplatform.common.configuration.SecurityConfig;
 import com.beautyplatform.common.configuration.WebConfig;
+import org.springframework.context.annotation.Bean;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
 
 @WebMvcTest
 @ContextConfiguration(classes = {
         GlobalExceptionHandlerTest.TestController.class,
         GlobalExceptionHandlerTest.TestConfig.class,
         GlobalExceptionHandler.class,
-        SecurityConfig.class,
         WebConfig.class
 })
 class GlobalExceptionHandlerTest {
@@ -111,6 +113,14 @@ class GlobalExceptionHandlerTest {
             source.setDefaultEncoding("UTF-8");
             source.setFallbackToSystemLocale(false);
             return source;
+        }
+
+        @Bean
+        SecurityFilterChain testSecurityFilterChain(HttpSecurity http) throws Exception {
+            http.csrf(c -> c.disable())
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(a -> a.anyRequest().permitAll());
+            return http.build();
         }
     }
 }

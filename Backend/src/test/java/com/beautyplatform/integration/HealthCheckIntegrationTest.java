@@ -52,18 +52,22 @@ class HealthCheckIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
-    void unknownEndpoint_returns404() {
+    void unknownProtectedEndpoint_returns401_withoutAuth() {
+        // Protected endpoints without token return 401 (JwtAuthenticationEntryPoint)
         HttpHeaders headers = new HttpHeaders();
         headers.set("Accept-Language", "fr");
         headers.set("Accept", "application/json");
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
-        ResponseEntity<String> response = restTemplate.exchange(
+        ResponseEntity<Map> response = restTemplate.exchange(
                 baseUrl() + "/v1/nonexistent",
                 HttpMethod.GET,
                 entity,
-                String.class);
+                Map.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().get("success")).isEqualTo(false);
+        assertThat(response.getBody().get("errorCode")).isEqualTo("UNAUTHORIZED");
     }
 }
