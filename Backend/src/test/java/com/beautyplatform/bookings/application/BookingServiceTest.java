@@ -23,10 +23,13 @@ import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
+import com.beautyplatform.availabilities.application.AvailabilityService;
+import com.beautyplatform.availabilities.presentation.dto.AvailableSlotResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import static org.mockito.Mockito.anyInt;
 
 @ExtendWith(MockitoExtension.class)
 class BookingServiceTest {
@@ -34,12 +37,14 @@ class BookingServiceTest {
     @Mock private BookingRepository bookingRepository;
     @Mock private HaircareServiceRepository serviceRepository;
     @Mock private ProfessionalProfileRepository profileRepository;
+    @Mock private AvailabilityService availabilityService;
+    @Mock private com.beautyplatform.availabilities.domain.WeeklyScheduleRepository weeklyScheduleRepository;
 
     private BookingService bookingService;
 
     @BeforeEach
     void setUp() {
-        bookingService = new BookingService(bookingRepository, serviceRepository, profileRepository);
+        bookingService = new BookingService(bookingRepository, serviceRepository, profileRepository, availabilityService, weeklyScheduleRepository);
     }
 
     private User createClient() {
@@ -66,6 +71,7 @@ class BookingServiceTest {
 
         when(serviceRepository.findById(1L)).thenReturn(Optional.of(service));
         when(profileRepository.findById(20L)).thenReturn(Optional.of(profile));
+        // No schedule (weeklyScheduleRepository returns empty by default) = no availability check
         when(bookingRepository.findConflictingBookings(any(), any(), any())).thenReturn(Collections.emptyList());
         when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> {
             Booking b = inv.getArgument(0); b.setId(1L); return b;
@@ -107,6 +113,7 @@ class BookingServiceTest {
 
         when(serviceRepository.findById(1L)).thenReturn(Optional.of(service));
         when(profileRepository.findById(20L)).thenReturn(Optional.of(profile));
+        // weeklyScheduleRepository returns empty Optional by default → no availability check
         when(bookingRepository.findConflictingBookings(any(), any(), any())).thenReturn(java.util.List.of(existing));
 
         assertThatThrownBy(() -> bookingService.create(client, req))

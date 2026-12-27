@@ -1,5 +1,8 @@
 package com.beautyplatform.bookings.application;
 
+import com.beautyplatform.availabilities.application.AvailabilityService;
+import com.beautyplatform.availabilities.domain.WeeklyScheduleRepository;
+import com.beautyplatform.availabilities.presentation.dto.AvailableSlotResponse;
 import com.beautyplatform.bookings.domain.Booking;
 import com.beautyplatform.bookings.domain.BookingRepository;
 import com.beautyplatform.bookings.domain.BookingStatus;
@@ -12,8 +15,11 @@ import com.beautyplatform.professionals.domain.ProfessionalProfile;
 import com.beautyplatform.professionals.domain.ProfessionalProfileRepository;
 import com.beautyplatform.services.domain.HaircareService;
 import com.beautyplatform.services.domain.HaircareServiceRepository;
+import com.beautyplatform.services.domain.ServiceProviderType;
 import com.beautyplatform.users.domain.User;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -28,13 +34,19 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final HaircareServiceRepository serviceRepository;
     private final ProfessionalProfileRepository profileRepository;
+    private final AvailabilityService availabilityService;
+    private final WeeklyScheduleRepository weeklyScheduleRepository;
 
     public BookingService(BookingRepository bookingRepository,
                           HaircareServiceRepository serviceRepository,
-                          ProfessionalProfileRepository profileRepository) {
+                          ProfessionalProfileRepository profileRepository,
+                          AvailabilityService availabilityService,
+                          WeeklyScheduleRepository weeklyScheduleRepository) {
         this.bookingRepository = bookingRepository;
         this.serviceRepository = serviceRepository;
         this.profileRepository = profileRepository;
+        this.availabilityService = availabilityService;
+        this.weeklyScheduleRepository = weeklyScheduleRepository;
     }
 
     public BookingResponse create(User client, CreateBookingRequest request) {
@@ -49,6 +61,22 @@ public class BookingService {
 
         ProfessionalProfile profile = profileRepository.findById(svc.getProviderId())
                 .orElseThrow(() -> new ResourceNotFoundException("ProfessionalProfile", "id", svc.getProviderId()));
+
+        // Validate that the slot falls within the professional's availability schedule (if one exists)
+        String providerType = svc.getProviderType().name();
+        LocalDate bookingDate = request.startAt().atZone(ZoneOffset.UTC).toLocalDate();
+        boolean hasSchedule = weeklyScheduleRepository
+                .findByProviderTypeAndProviderIdAndActiveTrue(providerType, profile.getId()).isPresent();
+        if (hasSchedule) {
+            List<AvailableSlotResponse> availableSlots = availabilityService.getAvailableSlots(
+                    providerType, profile.getId(), bookingDate, svc.getDurationMinutes());
+            boolean slotAvailable = availableSlots.stream()
+                    .anyMatch(slot -> slot.startAt().equals(request.startAt()));
+            if (!slotAvailable) {
+                throw new BusinessException("booking.outside_availability", ErrorCode.CONFLICT);
+            }
+        }
+        // No schedule = no restriction (MVP: professional always available)
 
         List<Booking> conflicts = bookingRepository.findConflictingBookings(
                 profile.getId(), request.startAt(), endAt);

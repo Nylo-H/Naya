@@ -2,6 +2,7 @@ package com.beautyplatform.bookings.domain;
 
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -19,13 +20,24 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     Page<Booking> findByProfessionalId(Long professionalId, Pageable pageable);
 
+    List<BookingStatus> TERMINAL_STATUSES = Arrays.asList(
+            BookingStatus.CANCELLED_BY_CLIENT,
+            BookingStatus.CANCELLED_BY_PROFESSIONAL,
+            BookingStatus.NO_SHOW_CLIENT,
+            BookingStatus.NO_SHOW_PROFESSIONAL
+    );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM Booking b WHERE b.professionalId = :profId " +
-           "AND b.bookingStatus NOT IN " +
-           "('CANCELLED_BY_CLIENT','CANCELLED_BY_PROFESSIONAL','NO_SHOW_CLIENT','NO_SHOW_PROFESSIONAL') " +
+           "AND b.bookingStatus NOT IN :excludedStatuses " +
            "AND b.startAt < :endAt AND b.endAt > :startAt")
     List<Booking> findConflictingBookings(
             @Param("profId") Long profId,
             @Param("startAt") Instant startAt,
-            @Param("endAt") Instant endAt);
+            @Param("endAt") Instant endAt,
+            @Param("excludedStatuses") List<BookingStatus> excludedStatuses);
+
+    default List<Booking> findConflictingBookings(Long profId, Instant startAt, Instant endAt) {
+        return findConflictingBookings(profId, startAt, endAt, TERMINAL_STATUSES);
+    }
 }

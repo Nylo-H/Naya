@@ -30,12 +30,14 @@ class BookingStatusTransitionTest {
     @Mock private BookingRepository bookingRepository;
     @Mock private HaircareServiceRepository serviceRepository;
     @Mock private ProfessionalProfileRepository profileRepository;
+    @Mock private com.beautyplatform.availabilities.application.AvailabilityService availabilityService;
+    @Mock private com.beautyplatform.availabilities.domain.WeeklyScheduleRepository weeklyScheduleRepository;
 
     private BookingService bookingService;
 
     @BeforeEach
     void setUp() {
-        bookingService = new BookingService(bookingRepository, serviceRepository, profileRepository);
+        bookingService = new BookingService(bookingRepository, serviceRepository, profileRepository, availabilityService, weeklyScheduleRepository);
     }
 
     private User createUser(long id, Role role) {
