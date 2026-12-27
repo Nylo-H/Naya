@@ -4,6 +4,8 @@ import com.beautyplatform.auth.domain.RefreshTokenRepository;
 import com.beautyplatform.professionals.domain.KycDocumentRepository;
 import com.beautyplatform.professionals.domain.KycSubmissionRepository;
 import com.beautyplatform.professionals.domain.ProfessionalProfileRepository;
+import com.beautyplatform.salons.domain.SalonMemberRepository;
+import com.beautyplatform.salons.domain.SalonRepository;
 import com.beautyplatform.users.domain.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,6 +26,8 @@ public abstract class BaseIntegrationTest {
     @Autowired protected ProfessionalProfileRepository profileRepository;
     @Autowired protected KycSubmissionRepository kycSubmissionRepository;
     @Autowired protected KycDocumentRepository kycDocumentRepository;
+    @Autowired protected SalonMemberRepository salonMemberRepository;
+    @Autowired protected SalonRepository salonRepository;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -44,6 +48,8 @@ public abstract class BaseIntegrationTest {
     protected void cleanDatabase() {
         kycDocumentRepository.deleteAll();
         kycSubmissionRepository.deleteAll();
+        salonMemberRepository.deleteAll();
+        salonRepository.deleteAll();
         profileRepository.deleteAll();
         refreshTokenRepository.deleteAll();
         userRepository.deleteAll();
