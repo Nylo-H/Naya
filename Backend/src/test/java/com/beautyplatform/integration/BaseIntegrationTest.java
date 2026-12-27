@@ -9,6 +9,7 @@ import com.beautyplatform.salons.domain.SalonRepository;
 import com.beautyplatform.availabilities.domain.AvailabilityExceptionRepository;
 import com.beautyplatform.availabilities.domain.DayOfWeekSlotRepository;
 import com.beautyplatform.availabilities.domain.WeeklyScheduleRepository;
+import com.beautyplatform.bookings.domain.BookingRepository;
 import com.beautyplatform.portfolios.domain.PortfolioItemRepository;
 import com.beautyplatform.services.domain.HaircareServiceRepository;
 import com.beautyplatform.users.domain.UserRepository;
@@ -38,6 +39,7 @@ public abstract class BaseIntegrationTest {
     @Autowired protected WeeklyScheduleRepository weeklyScheduleRepository;
     @Autowired protected DayOfWeekSlotRepository dayOfWeekSlotRepository;
     @Autowired protected AvailabilityExceptionRepository availabilityExceptionRepository;
+    @Autowired protected BookingRepository bookingRepository;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -56,6 +58,8 @@ public abstract class BaseIntegrationTest {
     }
 
     protected void cleanDatabase() {
+        // Bookings reference services, profiles, salons — delete first
+        bookingRepository.deleteAll();
         kycDocumentRepository.deleteAll();
         kycSubmissionRepository.deleteAll();
         haircareServiceRepository.deleteAll();
