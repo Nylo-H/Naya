@@ -131,15 +131,30 @@ class ReliabilityControllerIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
-    void getHistory_returns200_paginated() {
+    void getHistory_returns200_whenAuthenticated() {
+        // I2 fix: /reliability/history requires authentication
         String token = registerAndGetToken("pro@example.com");
         Long profileId = createProfile(token);
         reliabilityService.recordEvent(profileId, ReliabilityEventType.BOOKING_COMPLETED,
                 "b1", new BigDecimal("0.5"), null);
 
+        HttpHeaders h = headers(token);
+        ResponseEntity<Map> response = restTemplate.exchange(
+                baseUrl() + "/v1/professionals/" + profileId + "/reliability/history",
+                HttpMethod.GET, new HttpEntity<>(h), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
+    void getHistory_returns401_withoutToken() {
+        // I2 fix: unauthenticated access to history is refused
+        String token = registerAndGetToken("pro@example.com");
+        Long profileId = createProfile(token);
+
         ResponseEntity<Map> response = restTemplate.getForEntity(
                 baseUrl() + "/v1/professionals/" + profileId + "/reliability/history", Map.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 }

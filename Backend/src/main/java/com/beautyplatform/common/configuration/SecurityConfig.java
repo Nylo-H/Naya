@@ -57,7 +57,8 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/portfolios/*", "/v1/professionals/*/portfolio").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/availability/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/professionals/*/reviews", "/v1/professionals/*/reviews/average").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/professionals/*/reliability", "/v1/professionals/*/reliability/history").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/professionals/*/reliability").permitAll()
+                        // /reliability/history exposes per-event details (NO_SHOW, CANCELLED_LATE) — requires auth
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

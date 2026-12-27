@@ -2,7 +2,7 @@ package com.beautyplatform.reliability.presentation;
 
 import com.beautyplatform.common.response.ApiResponse;
 import com.beautyplatform.reliability.application.ReliabilityService;
-import com.beautyplatform.reliability.domain.ReliabilityEvent;
+import com.beautyplatform.reliability.presentation.dto.ReliabilityEventResponse;
 import com.beautyplatform.reliability.presentation.dto.ReliabilityResponse;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +25,9 @@ public class ReliabilityController {
     }
 
     @GetMapping("/v1/professionals/{id}/reliability/history")
-    public ResponseEntity<ApiResponse<List<ReliabilityEvent>>> getHistory(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(reliabilityService.getHistory(id)));
+    public ResponseEntity<ApiResponse<List<ReliabilityEventResponse>>> getHistory(@PathVariable Long id) {
+        List<ReliabilityEventResponse> history = reliabilityService.getHistory(id).stream()
+                .map(ReliabilityEventResponse::from).toList();
+        return ResponseEntity.ok(ApiResponse.success(history));
     }
 }

@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -34,6 +35,7 @@ public class ReliabilityService {
         this.calculator = calculator;
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordEvent(Long professionalId, ReliabilityEventType type,
                              String sourceId, BigDecimal impact, String notes) {
         // Idempotence: skip if event already recorded
