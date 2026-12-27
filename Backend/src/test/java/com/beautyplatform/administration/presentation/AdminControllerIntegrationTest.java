@@ -158,6 +158,22 @@ class AdminControllerIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
+    void updateStatus_returns400_withInvalidAction() {
+        // C1 fix: invalid action must return 400, not silently reactivate
+        String adminToken = makeAdminToken();
+        String userToken = registerAndGetToken("victim3@example.com");
+        Long userId = getUserId(userToken);
+
+        HttpHeaders h = headers(adminToken);
+        String body = "{\"action\":\"BAN\"}";  // invalid action
+        ResponseEntity<Map> response = restTemplate.exchange(
+                baseUrl() + "/v1/admin/users/" + userId + "/status",
+                HttpMethod.PATCH, new HttpEntity<>(body, h), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
     void moderateReview_returns200() {
         // Create a completed booking + review first
         String proToken = registerAndGetToken("pro2@example.com");

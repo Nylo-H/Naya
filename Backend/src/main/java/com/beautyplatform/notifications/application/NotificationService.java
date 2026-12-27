@@ -66,7 +66,6 @@ public class NotificationService {
     }
 
     public void markAllAsRead(User user) {
-        notificationRepository.findByUserIdOrderByCreatedAtDesc(user.getId(), Pageable.unpaged())
-                .forEach(n -> { n.setRead(true); notificationRepository.save(n); });
+        notificationRepository.markAllAsReadByUserId(user.getId());
     }
 }

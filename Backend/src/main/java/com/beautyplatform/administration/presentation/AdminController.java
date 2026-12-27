@@ -3,6 +3,8 @@ package com.beautyplatform.administration.presentation;
 import com.beautyplatform.administration.application.AdminService;
 import com.beautyplatform.administration.domain.AuditLog;
 import com.beautyplatform.bookings.domain.Booking;
+import com.beautyplatform.common.exception.BusinessException;
+import com.beautyplatform.common.exception.ErrorCode;
 import com.beautyplatform.common.response.ApiResponse;
 import com.beautyplatform.common.security.CurrentUser;
 import com.beautyplatform.professionals.domain.VerificationStatus;
@@ -43,8 +45,10 @@ public class AdminController {
         String action = body.get("action");
         if ("SUSPEND".equalsIgnoreCase(action)) {
             adminService.suspendUser(admin, id);
-        } else {
+        } else if ("REACTIVATE".equalsIgnoreCase(action)) {
             adminService.reactivateUser(admin, id);
+        } else {
+            throw new BusinessException("admin.invalid_action", ErrorCode.BAD_REQUEST);
         }
         return ResponseEntity.ok(ApiResponse.success(null));
     }
