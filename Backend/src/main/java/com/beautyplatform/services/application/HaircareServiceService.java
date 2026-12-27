@@ -117,7 +117,8 @@ public class HaircareServiceService {
             Optional<ProfessionalProfile> userProfile = profileRepository.findByUserId(user.getId());
             boolean isAuthorized = userProfile.isPresent() &&
                     salonMemberRepository.findBySalonIdAndProfessionalProfileId(providerId, userProfile.get().getId())
-                            .map(m -> m.getRole() == SalonMemberRole.OWNER || m.getRole() == SalonMemberRole.MANAGER)
+                            .map(m -> m.getStatus() == com.beautyplatform.salons.domain.MembershipStatus.ACTIVE
+                                    && (m.getRole() == SalonMemberRole.OWNER || m.getRole() == SalonMemberRole.MANAGER))
                             .orElse(false);
             if (!isAuthorized) {
                 throw new BusinessException("auth.not_service_owner", ErrorCode.FORBIDDEN);

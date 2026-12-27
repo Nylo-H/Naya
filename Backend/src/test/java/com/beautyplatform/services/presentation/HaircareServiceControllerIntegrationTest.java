@@ -83,11 +83,14 @@ class HaircareServiceControllerIntegrationTest extends BaseIntegrationTest {
         Long ownerProfileId = createProfile(ownerToken);
         Long salonId = createSalon(ownerToken);
 
-        // Add owner as a MANAGER member of his own salon to authorize service creation
+        // Add owner as OWNER member, then accept invitation to become ACTIVE
         HttpHeaders h = headers(ownerToken);
         String addMemberBody = "{\"professionalProfileId\":" + ownerProfileId + ",\"role\":\"OWNER\"}";
         restTemplate.exchange(baseUrl() + "/v1/salons/" + salonId + "/members",
                 HttpMethod.POST, new HttpEntity<>(addMemberBody, h), Map.class);
+        // Accept invitation to activate membership
+        restTemplate.exchange(baseUrl() + "/v1/salons/" + salonId + "/members/accept",
+                HttpMethod.POST, new HttpEntity<>(h), Map.class);
 
         ResponseEntity<Map> response = restTemplate.exchange(
                 baseUrl() + "/v1/services", HttpMethod.POST,

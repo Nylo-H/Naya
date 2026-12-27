@@ -49,7 +49,10 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/professionals", "/v1/professionals/*").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/salons", "/v1/salons/*", "/v1/salons/*/members").permitAll()
+                        // /v1/salons/me must be authenticated BEFORE the wildcard
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/salons/me").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/salons", "/v1/salons/*/members").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/salons/{id:[0-9]+}").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/services", "/v1/services/*").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/portfolios/*", "/v1/professionals/*/portfolio").permitAll()
                         .anyRequest().authenticated())

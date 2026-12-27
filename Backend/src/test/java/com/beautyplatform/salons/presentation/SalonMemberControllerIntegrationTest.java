@@ -201,4 +201,30 @@ class SalonMemberControllerIntegrationTest extends BaseIntegrationTest {
         Map<String, Object> data = (Map<String, Object>) response.getBody().get("data");
         assertThat(data.get("status")).isEqualTo("ACTIVE");
     }
+
+    @Test
+    void acceptInvitation_returns400_whenAlreadyActive() {
+        // C2 fix: a SUSPENDED or ACTIVE member cannot re-accept an invitation
+        String ownerToken = registerAndGetToken("owner@example.com");
+        Long salonId = createSalon(ownerToken);
+        String proToken = registerAndGetToken("pro@example.com");
+        Long profileId = createProfile(proToken);
+
+        HttpHeaders ownerH = headers(ownerToken);
+        String addBody = "{\"professionalProfileId\":" + profileId + ",\"role\":\"STYLIST\"}";
+        restTemplate.exchange(baseUrl() + "/v1/salons/" + salonId + "/members",
+                HttpMethod.POST, new HttpEntity<>(addBody, ownerH), Map.class);
+
+        HttpHeaders proH = headers(proToken);
+        // Accept once - OK
+        restTemplate.exchange(baseUrl() + "/v1/salons/" + salonId + "/members/accept",
+                HttpMethod.POST, new HttpEntity<>(proH), Map.class);
+
+        // Accept again - must fail (already ACTIVE)
+        ResponseEntity<Map> response = restTemplate.exchange(
+                baseUrl() + "/v1/salons/" + salonId + "/members/accept",
+                HttpMethod.POST, new HttpEntity<>(proH), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
 }

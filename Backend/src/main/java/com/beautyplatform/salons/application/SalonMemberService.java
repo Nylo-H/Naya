@@ -39,6 +39,10 @@ public class SalonMemberService {
     public SalonMemberResponse addMember(User owner, Long salonId, AddMemberRequest request) {
         Salon salon = getSalonAndCheckOwner(owner, salonId);
 
+        profileRepository.findById(request.professionalProfileId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "ProfessionalProfile", "id", request.professionalProfileId()));
+
         if (memberRepository.existsBySalonIdAndProfessionalProfileId(salonId, request.professionalProfileId())) {
             throw new BusinessException("auth.already_salon_member", ErrorCode.CONFLICT);
         }
@@ -77,6 +81,9 @@ public class SalonMemberService {
                 .orElseThrow(() -> new ResourceNotFoundException("ProfessionalProfile", "userId", professional.getId()));
         SalonMember member = memberRepository.findBySalonIdAndProfessionalProfileId(salonId, profile.getId())
                 .orElseThrow(() -> new BusinessException("auth.not_salon_member", ErrorCode.FORBIDDEN));
+        if (member.getStatus() != MembershipStatus.INVITED) {
+            throw new BusinessException("auth.invalid_invitation_status", ErrorCode.BAD_REQUEST);
+        }
         member.setStatus(MembershipStatus.ACTIVE);
         member.setJoinedAt(Instant.now());
         return SalonMemberResponse.from(memberRepository.save(member));

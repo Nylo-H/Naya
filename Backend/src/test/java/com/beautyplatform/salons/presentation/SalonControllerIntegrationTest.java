@@ -137,4 +137,13 @@ class SalonControllerIntegrationTest extends BaseIntegrationTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
     }
+
+    @Test
+    void getMySalons_returns401_withoutToken() {
+        // C1 fix: /v1/salons/me must NOT be accessible without auth (wildcard was matching /me)
+        ResponseEntity<Map> response = restTemplate.getForEntity(
+                baseUrl() + "/v1/salons/me", Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
 }
