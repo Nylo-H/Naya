@@ -49,7 +49,7 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/professionals", "/v1/professionals/*").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/salons", "/v1/salons/*").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/salons", "/v1/salons/*", "/v1/salons/*/members").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
