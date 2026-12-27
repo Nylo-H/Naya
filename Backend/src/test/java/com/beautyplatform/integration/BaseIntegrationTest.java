@@ -10,6 +10,7 @@ import com.beautyplatform.availabilities.domain.AvailabilityExceptionRepository;
 import com.beautyplatform.availabilities.domain.DayOfWeekSlotRepository;
 import com.beautyplatform.availabilities.domain.WeeklyScheduleRepository;
 import com.beautyplatform.bookings.domain.BookingRepository;
+import com.beautyplatform.administration.domain.AuditLogRepository;
 import com.beautyplatform.notifications.domain.NotificationRepository;
 import com.beautyplatform.reliability.domain.ReliabilityEventRepository;
 import com.beautyplatform.reviews.domain.ReviewRepository;
@@ -46,6 +47,7 @@ public abstract class BaseIntegrationTest {
     @Autowired protected ReviewRepository reviewRepository;
     @Autowired protected ReliabilityEventRepository reliabilityEventRepository;
     @Autowired protected NotificationRepository notificationRepository;
+    @Autowired protected AuditLogRepository auditLogRepository;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -64,7 +66,8 @@ public abstract class BaseIntegrationTest {
     }
 
     protected void cleanDatabase() {
-        // Notifications, reviews, reliability events, bookings first
+        // Notifications, audit logs, reviews, reliability events, bookings first
+        auditLogRepository.deleteAll();
         notificationRepository.deleteAll();
         reliabilityEventRepository.deleteAll();
         reviewRepository.deleteAll();
