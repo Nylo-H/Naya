@@ -3,6 +3,8 @@ package com.beautyplatform.bookings.application;
 import com.beautyplatform.availabilities.application.AvailabilityService;
 import com.beautyplatform.availabilities.domain.WeeklyScheduleRepository;
 import com.beautyplatform.availabilities.presentation.dto.AvailableSlotResponse;
+import com.beautyplatform.notifications.application.NotificationService;
+import com.beautyplatform.notifications.domain.NotificationType;
 import com.beautyplatform.reliability.application.ReliabilityService;
 import com.beautyplatform.reliability.domain.ReliabilityEventType;
 import com.beautyplatform.bookings.domain.Booking;
@@ -40,6 +42,9 @@ public class BookingService {
     private final WeeklyScheduleRepository weeklyScheduleRepository;
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private ReliabilityService reliabilityService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private NotificationService notificationService;
 
     public BookingService(BookingRepository bookingRepository,
                           HaircareServiceRepository serviceRepository,
@@ -101,7 +106,14 @@ public class BookingService {
         booking.setClientNote(request.clientNote());
         booking.setBookingStatus(BookingStatus.PENDING);
 
-        return BookingResponse.from(bookingRepository.save(booking));
+        BookingResponse saved = BookingResponse.from(bookingRepository.save(booking));
+        // Notify professional about new booking
+        if (notificationService != null) {
+            notificationService.notify(profile.getUserId(), NotificationType.BOOKING_CREATED,
+                    "Nouvelle réservation", "Vous avez reçu une nouvelle demande de réservation",
+                    saved.id().toString());
+        }
+        return saved;
     }
 
     @Transactional(readOnly = true)
