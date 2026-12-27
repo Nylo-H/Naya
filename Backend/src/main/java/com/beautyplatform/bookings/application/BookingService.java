@@ -96,4 +96,66 @@ public class BookingService {
                 .orElseThrow(() -> new ResourceNotFoundException("ProfessionalProfile", "userId", professional.getId()));
         return bookingRepository.findByProfessionalId(profile.getId(), pageable).map(BookingResponse::from);
     }
+
+    public BookingResponse confirmBooking(User professional, String reference) {
+        Booking booking = getBookingForProfessional(professional, reference);
+        if (booking.getBookingStatus() != BookingStatus.PENDING) {
+            throw new BusinessException("booking.invalid_transition", ErrorCode.BAD_REQUEST);
+        }
+        booking.setBookingStatus(BookingStatus.CONFIRMED);
+        return BookingResponse.from(bookingRepository.save(booking));
+    }
+
+    public BookingResponse completeBooking(User professional, String reference) {
+        Booking booking = getBookingForProfessional(professional, reference);
+        if (booking.getBookingStatus() != BookingStatus.CONFIRMED) {
+            throw new BusinessException("booking.invalid_transition", ErrorCode.BAD_REQUEST);
+        }
+        booking.setBookingStatus(BookingStatus.COMPLETED);
+        return BookingResponse.from(bookingRepository.save(booking));
+    }
+
+    public BookingResponse cancelByClient(User client, String reference, String reason) {
+        Booking booking = bookingRepository.findByReference(reference)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking", "reference", reference));
+        if (!booking.getClientId().equals(client.getId())) {
+            throw new BusinessException("booking.access_denied", ErrorCode.FORBIDDEN);
+        }
+        if (booking.isTerminal()) {
+            throw new BusinessException("booking.invalid_transition", ErrorCode.BAD_REQUEST);
+        }
+        booking.setBookingStatus(BookingStatus.CANCELLED_BY_CLIENT);
+        booking.setCancellationReason(reason);
+        return BookingResponse.from(bookingRepository.save(booking));
+    }
+
+    public BookingResponse cancelByProfessional(User professional, String reference, String reason) {
+        Booking booking = getBookingForProfessional(professional, reference);
+        if (booking.isTerminal()) {
+            throw new BusinessException("booking.invalid_transition", ErrorCode.BAD_REQUEST);
+        }
+        booking.setBookingStatus(BookingStatus.CANCELLED_BY_PROFESSIONAL);
+        booking.setCancellationReason(reason);
+        return BookingResponse.from(bookingRepository.save(booking));
+    }
+
+    public BookingResponse markNoShow(User professional, String reference, boolean clientNoShow) {
+        Booking booking = getBookingForProfessional(professional, reference);
+        if (booking.getBookingStatus() != BookingStatus.CONFIRMED) {
+            throw new BusinessException("booking.invalid_transition", ErrorCode.BAD_REQUEST);
+        }
+        booking.setBookingStatus(clientNoShow ? BookingStatus.NO_SHOW_CLIENT : BookingStatus.NO_SHOW_PROFESSIONAL);
+        return BookingResponse.from(bookingRepository.save(booking));
+    }
+
+    private Booking getBookingForProfessional(User professional, String reference) {
+        Booking booking = bookingRepository.findByReference(reference)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking", "reference", reference));
+        boolean isProfessional = profileRepository.findByUserId(professional.getId())
+                .map(p -> p.getId().equals(booking.getProfessionalId())).orElse(false);
+        if (!isProfessional) {
+            throw new BusinessException("booking.access_denied", ErrorCode.FORBIDDEN);
+        }
+        return booking;
+    }
 }
