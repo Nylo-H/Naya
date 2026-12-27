@@ -6,6 +6,9 @@ import com.beautyplatform.professionals.domain.KycSubmissionRepository;
 import com.beautyplatform.professionals.domain.ProfessionalProfileRepository;
 import com.beautyplatform.salons.domain.SalonMemberRepository;
 import com.beautyplatform.salons.domain.SalonRepository;
+import com.beautyplatform.availabilities.domain.AvailabilityExceptionRepository;
+import com.beautyplatform.availabilities.domain.DayOfWeekSlotRepository;
+import com.beautyplatform.availabilities.domain.WeeklyScheduleRepository;
 import com.beautyplatform.portfolios.domain.PortfolioItemRepository;
 import com.beautyplatform.services.domain.HaircareServiceRepository;
 import com.beautyplatform.users.domain.UserRepository;
@@ -32,6 +35,9 @@ public abstract class BaseIntegrationTest {
     @Autowired protected SalonRepository salonRepository;
     @Autowired protected HaircareServiceRepository haircareServiceRepository;
     @Autowired protected PortfolioItemRepository portfolioItemRepository;
+    @Autowired protected WeeklyScheduleRepository weeklyScheduleRepository;
+    @Autowired protected DayOfWeekSlotRepository dayOfWeekSlotRepository;
+    @Autowired protected AvailabilityExceptionRepository availabilityExceptionRepository;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -54,6 +60,9 @@ public abstract class BaseIntegrationTest {
         kycSubmissionRepository.deleteAll();
         haircareServiceRepository.deleteAll();
         portfolioItemRepository.deleteAll();
+        availabilityExceptionRepository.deleteAll();
+        dayOfWeekSlotRepository.deleteAll();
+        weeklyScheduleRepository.deleteAll();
         salonMemberRepository.deleteAll();
         salonRepository.deleteAll();
         profileRepository.deleteAll();
