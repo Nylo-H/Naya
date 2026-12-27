@@ -6,12 +6,15 @@ import com.beautyplatform.bookings.domain.BookingStatus;
 import com.beautyplatform.common.exception.BusinessException;
 import com.beautyplatform.common.exception.ErrorCode;
 import com.beautyplatform.common.exception.ResourceNotFoundException;
+import com.beautyplatform.reliability.application.ReliabilityService;
+import com.beautyplatform.reliability.domain.ReliabilityEventType;
 import com.beautyplatform.reviews.domain.Review;
 import com.beautyplatform.reviews.domain.ReviewRepository;
 import com.beautyplatform.reviews.domain.ReviewStatus;
 import com.beautyplatform.reviews.presentation.dto.CreateReviewRequest;
 import com.beautyplatform.reviews.presentation.dto.ReviewResponse;
 import com.beautyplatform.users.domain.User;
+import java.math.BigDecimal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,6 +26,9 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final BookingRepository bookingRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ReliabilityService reliabilityService;
 
     public ReviewService(ReviewRepository reviewRepository, BookingRepository bookingRepository) {
         this.reviewRepository = reviewRepository;
@@ -49,7 +55,13 @@ public class ReviewService {
         review.setProfessionalId(booking.getProfessionalId());
         review.setRating(request.rating());
         review.setComment(request.comment());
-        return ReviewResponse.from(reviewRepository.save(review));
+        ReviewResponse response = ReviewResponse.from(reviewRepository.save(review));
+        if (reliabilityService != null) {
+            BigDecimal impact = BigDecimal.valueOf((request.rating() - 3) * 0.2);
+            reliabilityService.recordEvent(booking.getProfessionalId(),
+                    ReliabilityEventType.CUSTOMER_REVIEW, response.id().toString(), impact, null);
+        }
+        return response;
     }
 
     @Transactional(readOnly = true)

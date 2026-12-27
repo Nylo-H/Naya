@@ -3,6 +3,8 @@ package com.beautyplatform.bookings.application;
 import com.beautyplatform.availabilities.application.AvailabilityService;
 import com.beautyplatform.availabilities.domain.WeeklyScheduleRepository;
 import com.beautyplatform.availabilities.presentation.dto.AvailableSlotResponse;
+import com.beautyplatform.reliability.application.ReliabilityService;
+import com.beautyplatform.reliability.domain.ReliabilityEventType;
 import com.beautyplatform.bookings.domain.Booking;
 import com.beautyplatform.bookings.domain.BookingRepository;
 import com.beautyplatform.bookings.domain.BookingStatus;
@@ -36,6 +38,8 @@ public class BookingService {
     private final ProfessionalProfileRepository profileRepository;
     private final AvailabilityService availabilityService;
     private final WeeklyScheduleRepository weeklyScheduleRepository;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ReliabilityService reliabilityService;
 
     public BookingService(BookingRepository bookingRepository,
                           HaircareServiceRepository serviceRepository,
@@ -140,7 +144,13 @@ public class BookingService {
             throw new BusinessException("booking.invalid_transition", ErrorCode.BAD_REQUEST);
         }
         booking.setBookingStatus(BookingStatus.COMPLETED);
-        return BookingResponse.from(bookingRepository.save(booking));
+        BookingResponse response = BookingResponse.from(bookingRepository.save(booking));
+        if (reliabilityService != null) {
+            reliabilityService.recordEvent(booking.getProfessionalId(),
+                    ReliabilityEventType.BOOKING_COMPLETED, booking.getId().toString(),
+                    new java.math.BigDecimal("0.5"), null);
+        }
+        return response;
     }
 
     public BookingResponse cancelByClient(User client, String reference, String reason) {

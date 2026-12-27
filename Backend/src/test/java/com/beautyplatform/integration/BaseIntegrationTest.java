@@ -10,6 +10,7 @@ import com.beautyplatform.availabilities.domain.AvailabilityExceptionRepository;
 import com.beautyplatform.availabilities.domain.DayOfWeekSlotRepository;
 import com.beautyplatform.availabilities.domain.WeeklyScheduleRepository;
 import com.beautyplatform.bookings.domain.BookingRepository;
+import com.beautyplatform.reliability.domain.ReliabilityEventRepository;
 import com.beautyplatform.reviews.domain.ReviewRepository;
 import com.beautyplatform.portfolios.domain.PortfolioItemRepository;
 import com.beautyplatform.services.domain.HaircareServiceRepository;
@@ -42,6 +43,7 @@ public abstract class BaseIntegrationTest {
     @Autowired protected AvailabilityExceptionRepository availabilityExceptionRepository;
     @Autowired protected BookingRepository bookingRepository;
     @Autowired protected ReviewRepository reviewRepository;
+    @Autowired protected ReliabilityEventRepository reliabilityEventRepository;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -60,7 +62,8 @@ public abstract class BaseIntegrationTest {
     }
 
     protected void cleanDatabase() {
-        // Reviews and bookings must go before services/profiles
+        // Reviews, reliability events, bookings first
+        reliabilityEventRepository.deleteAll();
         reviewRepository.deleteAll();
         bookingRepository.deleteAll();
         kycDocumentRepository.deleteAll();
