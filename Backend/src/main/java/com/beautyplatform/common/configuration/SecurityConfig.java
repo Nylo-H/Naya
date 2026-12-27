@@ -51,6 +51,7 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/professionals", "/v1/professionals/*").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/salons", "/v1/salons/*", "/v1/salons/*/members").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/services", "/v1/services/*").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/v1/portfolios/*", "/v1/professionals/*/portfolio").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

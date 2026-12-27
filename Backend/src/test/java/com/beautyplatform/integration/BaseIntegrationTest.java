@@ -6,6 +6,7 @@ import com.beautyplatform.professionals.domain.KycSubmissionRepository;
 import com.beautyplatform.professionals.domain.ProfessionalProfileRepository;
 import com.beautyplatform.salons.domain.SalonMemberRepository;
 import com.beautyplatform.salons.domain.SalonRepository;
+import com.beautyplatform.portfolios.domain.PortfolioItemRepository;
 import com.beautyplatform.services.domain.HaircareServiceRepository;
 import com.beautyplatform.users.domain.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,7 @@ public abstract class BaseIntegrationTest {
     @Autowired protected SalonMemberRepository salonMemberRepository;
     @Autowired protected SalonRepository salonRepository;
     @Autowired protected HaircareServiceRepository haircareServiceRepository;
+    @Autowired protected PortfolioItemRepository portfolioItemRepository;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -51,6 +53,7 @@ public abstract class BaseIntegrationTest {
         kycDocumentRepository.deleteAll();
         kycSubmissionRepository.deleteAll();
         haircareServiceRepository.deleteAll();
+        portfolioItemRepository.deleteAll();
         salonMemberRepository.deleteAll();
         salonRepository.deleteAll();
         profileRepository.deleteAll();
