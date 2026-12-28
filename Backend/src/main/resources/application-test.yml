@@ -1,0 +1,22 @@
+app:
+  dev-mode: true
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    com.beautyplatform: INFO
+    org.springframework.web: WARN
+    org.testcontainers: INFO
