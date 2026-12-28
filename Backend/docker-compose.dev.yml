@@ -1,0 +1,22 @@
+# Mode développement local : DB seule, app lancée via mvn spring-boot:run
+# Usage : docker compose -f docker-compose.dev.yml up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: beautyplatform-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-beautyplatform}
+      POSTGRES_USER: ${DB_USERNAME:-beautyplatform}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-beautyplatform}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - postgres-data-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-beautyplatform}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data-dev:

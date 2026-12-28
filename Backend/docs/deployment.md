@@ -22,26 +22,32 @@ Toutes les valeurs sensibles sont dans le fichier `.env` (copier depuis `.env.ex
 
 ## Démarrage Local
 
-```bash
-# PostgreSQL
-cd Backend && docker compose up -d postgres
+Deux modes disponibles :
 
-# Application en profil dev
+### Mode dev (DB seule + app via Maven — rechargement rapide)
+
+```bash
+cd Backend
+cp .env.example .env     # adapter DB_PORT si conflit (ex: 5433)
+docker compose -f docker-compose.dev.yml up -d
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-## Build Docker
+### Mode conteneur complet (app + DB dans Docker)
+
+```bash
+cd Backend
+cp .env.example .env     # remplir JWT_SECRET et les mots de passe
+docker compose up -d
+# API disponible sur http://localhost:8080/api
+# Swagger UI : http://localhost:8080/api/swagger-ui.html
+```
+
+## Build Docker seul
 
 ```bash
 cd Backend
 docker build -t beauty-platform:latest .
-```
-
-## Docker Compose Complet
-
-```bash
-cd Backend
-docker compose up -d
 ```
 
 ## Profils Spring
